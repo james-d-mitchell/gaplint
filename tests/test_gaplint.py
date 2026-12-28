@@ -147,6 +147,32 @@ def test_dot_g_file2():
 
 
 @pytest.mark.quick
+def test_space_before_bracket(tmp_path):
+    fname = tmp_path / "brackets.g"
+    fname.write_text(
+        "  f(\n"
+        "    [x, y\n"
+        "    ],\n"
+        "    x{[1]\n"
+        "    }\n"
+        "  );\n"
+        "  f(x );\n"
+        "  x{[1]  };\n"
+        "  f([x\n"
+        "    ], [y ]);\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as e:
+        run_gaplint(files=[str(fname)], enable="W013", ranges=True)
+    assert e.value.code == 3
+    assert [(d.line + 1, d.column + 1) for d in gaplint._DIAGNOSTICS] == [
+        (7, 6),
+        (8, 8),
+        (10, 10),
+    ]
+
+
+@pytest.mark.quick
 def test_long_lines():
     expected = {
         "W000": 0,

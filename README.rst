@@ -109,7 +109,8 @@ A table of all currently implemented rules is given below:
      - Warns if there is a space after an opening bracket.
    * - W013
      - space-before-bracket
-     - Warns if there is a space before a closing bracket.
+     - Warns if there is whitespace before a closing bracket, except for
+       indentation.
    * - W014
      - multiple-semicolons
      - Warns if there is more than one semicolon in a line.

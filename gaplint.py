@@ -2217,8 +2217,9 @@ def __init_rules() -> None:
         WarnRegexLine(
             "space-before-bracket",
             "W013",
-            "Warns if there is a space before a closing bracket.",
-            r"\s(\)|\]|\})",
+            "Warns if there is whitespace before a closing bracket, "
+            "except for indentation.",
+            r"(?<=\S)\s+(\)|\]|\})",
             "No space allowed before bracket",
         ),
         WarnRegexLine(
