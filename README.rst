@@ -238,6 +238,10 @@ A table of all currently implemented rules is given below:
    * - W049
      - multiple-consecutive-semicolons
      - Warns if there are multiple consecutive semicolons.
+   * - W050
+     - use-iszero
+     - Warns when comparing with ``0*x``. Use ``IsZero(x)`` instead of
+       ``x = 0*x`` and ``not IsZero(x)`` instead of ``x <> 0*x``.
 
 You can obtain an explanation of a rule at the command line using the
 ``--explain`` flag, i.e. ``--explain W000,W001``.  Passing in ``--explain all``

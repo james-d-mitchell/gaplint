@@ -71,6 +71,7 @@ def test_dot_g_file1():
         "W047": 3,
         "W048": 0,
         "W049": 1,
+        "W050": 0,
     }
 
     with pytest.raises(SystemExit) as e:
@@ -135,6 +136,7 @@ def test_dot_g_file2():
         "W047": 0,
         "W048": 0,
         "W049": 0,
+        "W050": 0,
     }
 
     with pytest.raises(SystemExit) as e:
@@ -199,6 +201,7 @@ def test_long_lines():
         "W047": 0,
         "W048": 0,
         "W049": 0,
+        "W050": 0,
     }
     with pytest.raises(SystemExit) as e:
         run_gaplint(files=["tests/input/test_long_lines.g"])
@@ -207,6 +210,47 @@ def test_long_lines():
         with pytest.raises(SystemExit) as e:
             run_gaplint(files=["tests/input/test_long_lines.g"], enable=code)
         assert (expected[code], code) == (e.value.code, code)
+
+
+@pytest.mark.quick
+@pytest.mark.parametrize(
+    "line, comparison",
+    [
+        ("if x = 0 * x then", "= 0 * x"),
+        ("while Value(g, B) <> 0*B do", "<> 0*B"),
+        ("return a[i][j]=0*a[i][j] or done;", "=0*a[i][j]"),
+        ("Filtered(list, x -> x<>0*x);", "<>0*x"),
+        ("Assert(1, v*M mod n = 0*M[1]);", "= 0*M[1]"),
+        ("return er[pos+1] = 0*er[pos+1];", "= 0*er[pos+1]"),
+        ("if n <> 0*obj.value and ok then", "<> 0*obj.value"),
+    ],
+)
+def test_use_iszero(tmp_path, line, comparison):
+    path = tmp_path / "compare.g"
+    path.write_text(line + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        run_gaplint(files=[str(path)], enable="W050", ranges=True)
+    assert exc.value.code == 1
+    (diagnostic,) = gaplint._DIAGNOSTICS
+    assert diagnostic.name == "use-iszero"
+    assert line[diagnostic.column : diagnostic.column_end] == comparison
+
+
+@pytest.mark.quick
+def test_use_iszero_exclusions(tmp_path):
+    path = tmp_path / "other.g"
+    path.write_text(
+        "zero := 0*x;\n"
+        "a := x <= 0*y or x >= 0*y;\n"
+        "b := x = 10*y or x = 0.0*y;\n"
+        "c := x = 0*y + z or x = 0*factor + z;\n"
+        'Print("x <> 0*x");  # x = 0*x\n'
+        "return x = 0*x;  # gaplint: disable=W050\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as exc:
+        run_gaplint(files=[str(path)], enable="use-iszero")
+    assert exc.value.code == 0
 
 
 @pytest.mark.quick

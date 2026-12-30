@@ -2454,6 +2454,18 @@ def __init_rules() -> None:
             [],
             _is_tst_or_xml_file,
         ),
+        WarnRegexLine(
+            "use-iszero",
+            "W050",
+            "Warns when comparing with [code]0*x[/code] instead of using "
+            "[code]IsZero[/code] or [code]not IsZero[/code].",
+            # Exclude :=, <= and >=, and require the product to be the
+            # complete right operand, not the start of e.g. 0*x + y.
+            r"(?:(?<![:<>])=|<>)\s*0\s*\*\s*"
+            r"[a-zA-Z_]\w*(?:\.\w+|\[[^\[\]]+\])*"
+            r"(?=\s*(?:[,;)\]}#]|\b(?:then|do|and|or)\b|$))",
+            'Use IsZero or not IsZero instead of comparing with "0*x"',
+        ),
     ]
 
 
